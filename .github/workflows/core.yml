@@ -1,0 +1,43 @@
+name: The House of the Dead III offline
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y ninja-build lld
+          checkout(){
+            git init -q "$3"
+            git -C "$3" fetch -q --depth 1 "https://github.com/$1.git" "$2"
+            git -C "$3" checkout -q FETCH_HEAD
+          }
+          checkout Kerubu/hotd3-recomp 70029704ea5a8ba6644acdd838bfbf641bda22c9 ../HOTD3-source
+          checkout ToolAssisted-run/chimera 414da0c9bec8a994f3ed41e0c2044f04c3d8afdb build/kit
+          checkout ToolAssisted-run/chimera-common-minibox d675069680e060c1307453bc2833b99f3006594e build/kit/extern/chimera-common-minibox
+          pip install --target build/standalone/deps ziglang==0.13.0
+          checkout rtissera/libchdr v0.3.0 build/deps/libchdr
+          checkout libsdl-org/SDL release-3.4.0 build/deps/SDL3-3.4.0
+          checkout nothings/stb 6b5799bae8a1fe3792691ef4b72ae26434c3e799 build/deps/stb
+          checkout iryoku/smaa 71c806a838bdd7d517df19192a20f0c61b3ca29d build/deps/smaa
+          mkdir -p build/native/smaa
+          { echo 'static const char kSmaaHlsl[]=R"SMAA('; cat build/deps/smaa/SMAA.hlsl; echo ')SMAA";'; } > build/native/smaa/smaa_hlsl.inc
+      - name: Build offline miniBox runtime
+        run: |
+          python standalone/build.py --runtime
+          ninja -f build/standalone/port.ninja -j 4 runtime
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hotd3-runtime
+          path: |
+            build/standalone/runtime.o
+            build/standalone/libc.a
+            build/standalone/libcpp.a
+            build/standalone/libfs.a
+          if-no-files-found: error

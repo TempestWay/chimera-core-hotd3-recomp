@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.24)
+project(hotd3_tools LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(ZYDIS_BUILD_TOOLS OFF)
+set(ZYDIS_BUILD_EXAMPLES OFF)
+set(ZYDIS_BUILD_DOXYGEN OFF)
+add_subdirectory(../VCOP3/zydis zydis EXCLUDE_FROM_ALL)
+set(src ../HOTD3-source)
+# Windows filesystem paths use wide characters, while upstream logs with %s.
+file(READ "${src}/recompiler/src/main.cpp" frontend)
+string(REPLACE "eo.out_dir.c_str()" "eo.out_dir.string().c_str()" frontend "${frontend}")
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/frontend.cpp" CONTENT "@frontend@" @ONLY)
+add_executable(hotd3recomp ${src}/common/xbe.cpp "${CMAKE_CURRENT_BINARY_DIR}/frontend.cpp"
+  ${src}/recompiler/src/analysis.cpp ${src}/recompiler/src/emitter.cpp ${src}/recompiler/src/lifter.cpp)
+target_include_directories(hotd3recomp PRIVATE ${src}/common ${src}/recompiler/src)
+target_link_libraries(hotd3recomp PRIVATE Zydis)
+if(MSVC)
+  target_compile_options(hotd3recomp PRIVATE /utf-8 /bigobj)
+endif()
+
