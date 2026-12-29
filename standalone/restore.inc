@@ -31,7 +31,7 @@ void restore_gpu(){
     g_textures.clear();g_programs.clear();g_staging.clear();
 
     for(auto& slot:g_slots)slot=Slot{};
-    g_cur_color_tex={};g_dc={};
+    g_cur_zeta_tex={};g_scene_color={};g_scene_zeta={};g_cur_color_tex={};g_dc={};
     g_contrast_tmp={};g_contrast_w=g_contrast_h=0;
     g_fb_copy={};g_smaa_tmp={};
     g_fb_copy_w=g_fb_copy_h=0;
@@ -46,7 +46,7 @@ void restore_gpu(){
         ++i;
     };
     for(auto& c:g_color){c.pending=false;c.read_id=0;recreate(c.tex,c.gw,c.gh,false);}
-    for(auto& z:g_zeta)recreate(z.tex,z.w,z.h,true);
+    for(auto& z:g_zeta){z.as_color={};recreate(z.tex,z.w,z.h,true);}
     for(auto& [addr,f]:g_published){
         auto& slot=g_slots[f.slot];
         slot.w=f.w;slot.h=f.h;

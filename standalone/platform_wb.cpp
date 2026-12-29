@@ -29,7 +29,7 @@ void sleep_until(std::chrono::steady_clock::time_point t){std::this_thread::slee
 void set_thread_priority(Priority){}
 bool coarse_sleep(){return false;}
 double memory_mb(){return 256;}
-void relaunch(bool,bool){fprintf(stderr,"[core] guest reboot requested\n");}
+
 }
 namespace log{
 double uptime(){return det::now_ns()/1e9;}

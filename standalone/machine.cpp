@@ -23,6 +23,7 @@
 #include "movie.hpp"
 #define API extern "C" __attribute__((visibility("default"),used))
 using namespace hotd3;
+namespace hotd3 {bool person_playing(int);}
 
 void wb_finish(){glFinish();}
 void wb_transfer(unsigned id,int w,int h,unsigned* data,bool depth,bool upload){
@@ -124,7 +125,7 @@ API void FrameAdvance(uint64_t){
     int steps=(buttons&(1u<<8))?std::max(1,fast):1;
     for(int i=0;i<steps;i++)advance();
     drawCursor(0,x,y);
-    if(stats[8]||(buttons&0xf0))drawCursor(1,x2,y2);
+    if(person_playing(1)||stats[8]||(buttons&0xf0))drawCursor(1,x2,y2);
 }
 API unsigned* GetVideoBgra(){return pixels.data();}
 API int GetVideoWidth(){return width;}

@@ -63,7 +63,7 @@ for i,p in enumerate(generated):
     generated[i]=b/'guest'/p.name
     write(generated[i], '#include "jump.hpp"\n'+s)
 game+=' -Igenerated'
-if os.getenv('HOTD3_USE_CACHE')=='true':
+if '--reuse-guest' in sys.argv:
     lift=[f'{b}/lifted/{p.stem}.o' for p in generated]
     assert all(P(obj).is_file() for obj in lift)
 else:

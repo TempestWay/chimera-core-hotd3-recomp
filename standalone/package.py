@@ -22,7 +22,9 @@ def config():
         pairs,default=re.search(r'(\{\{.*?\}\}),\s*"([^"]*)"\}',row,re.S).groups()
         labels=dict(re.findall(r'\{"([^"]+)", "([^"]+)"\}',pairs))
         if name in ('widescreen','res_scale'):labels.pop('auto')
-        default=dict(res_scale='1',widescreen='0',free_play='on').get(name,default)
+        if name in ('language','region'):labels.pop('system')
+        if name=='region':labels.pop('auto')
+        default=dict(region='export',res_scale='1',widescreen='0',free_play='on').get(name,default)
         assert default in labels,(name,labels,default)
         if group=='Cheats':group='Game / Cheats'
         settings.append(dict(name=name,display=group+' - '+title,type='enum',options=list(labels),optionLabels=labels,default=default))

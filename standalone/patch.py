@@ -48,6 +48,15 @@ s='#include "disk.hpp"\n'+xbe[:xbe.index('    std::ifstream f(')]+'''    Xbe x;
 '''+xbe[xbe.index('    const auto& d = x.data_;'):]
 if not p.exists() or p.read_text()!=s:p.write_text(s)
 mod('io/jvs.cpp',lambda s:(s[:s.index('void script_tick(')]+'void script_tick(uint64_t){}\n'+s[s.index('void set_ai_gun('):]).replace('#include "jvs.h"','#include "io/jvs.h"').replace('#include "input.h"','#include "io/input.h"'))
+# Latch both local guns. Preserve press timestamps used to distinguish play from attract.
+def local_pads(s):
+    a=s.index('    if (netplay::sync_active()) {',s.index('void det_latch('))
+    b=s.index('        static bool was_off',a)
+    s=s[:a]+'    {\n'+s[b:]
+    a=s.index('static void auto_start(')
+    s=s[:a]+s[s.index('void det_latch(',a):]
+    return '\n'.join(l for l in s.splitlines() if 'HOTD3_TEST_AUTOSTART' not in l)
+overlay('io/jvs.cpp',local_pads)
 mod('gpu/gl_backend.cpp',lambda s:s.replace('SDL_InitSubSystem(SDL_INIT_VIDEO);','').replace('SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())','nullptr'))
 mod('io/baseboard.cpp',lambda s:s[:s.index('void ensure_backup()')].replace('#include "baseboard.h"','#include "io/baseboard.h"')+'''// SRAM and EEPROM are held in the guest for this session.
 void ensure_backup(){g_backup_ready=true;}
@@ -76,7 +85,7 @@ def art(s):
         if(disk::disc_read(it->second,afs.data(),afs.size(),0)!=afs.size())afs.clear();
     }'''
     assert s.count(src)==2
-    return '#include "disk.hpp"\n'+s.replace(src,dst).replace('stbi_write_png(path.c_str(), int(t.w), int(t.h), 4, px.data(), int(t.w) * 4);','(void)0;')
+    return '#include "disk.hpp"\n'+s.replace(src,dst).replace('std::thread(load_grade_pics).detach();','load_grade_pics();').replace('std::thread(load_title_swaps).detach();','load_title_swaps();').replace('stbi_write_png(path.c_str(), int(t.w), int(t.h), 4, px.data(), int(t.w) * 4);','(void)0;')
 overlay('gpu/gl_backend.cpp',art)
 for dest,text in pending.items():
     if not dest.exists() or dest.read_text(encoding='utf8',errors='replace')!=text:dest.write_text(text,encoding='utf8')

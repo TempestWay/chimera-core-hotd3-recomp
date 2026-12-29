@@ -10,10 +10,10 @@ copyfile(b.parent/'hotd3-recomp.chimeraCore',core)
 proj=b/'test-aim.chimeraProject'
 movie=b/'test-aim.txt'
 def frame(i):
-    if i<1550:
+    if i<2850:
         btn='..S.' if i%100<6 else 'T...' if i%100 in range(50,54) else '....'
         return f'|.|-5743,22,{btn}|0,0,....|\n'
-    i-=1550
+    i-=2850
     x,y=[(136,158),(497,126),(215,339),(411,369),(300,240),(366,210),(320,240)][i//18%7]
     btn='T...' if i%18 in range(4,7) else '.R..' if i%126 in range(108,121) else '....'
     return f'|.|{round(x*20000/639)-9999},{round(y*20000/479)-9999},{btn}|0,0,....|\n'
