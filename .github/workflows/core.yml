@@ -28,16 +28,28 @@ jobs:
           checkout iryoku/smaa 71c806a838bdd7d517df19192a20f0c61b3ca29d build/deps/smaa
           mkdir -p build/native/smaa
           { echo 'static const char kSmaaHlsl[]=R"SMAA('; cat build/deps/smaa/SMAA.hlsl; echo ')SMAA";'; } > build/native/smaa/smaa_hlsl.inc
-      - name: Build offline miniBox runtime
+      - name: Generate miniBox build
+        run: python standalone/build.py
+      - uses: actions/cache/restore@v4
+        id: guest
+        with:
+          path: build/standalone/lifted
+          key: hotd3-guest-1-${{ hashFiles('generated/*','bus.hpp','standalone/jump.hpp','standalone/build.py') }}
+      - name: Compile recompiled guest
+        if: steps.guest.outputs.cache-hit != 'true'
+        run: ninja -f build/standalone/port.ninja -j 3 lifted
+      - uses: actions/cache/save@v4
+        if: steps.guest.outputs.cache-hit != 'true'
+        with:
+          path: build/standalone/lifted
+          key: hotd3-guest-1-${{ hashFiles('generated/*','bus.hpp','standalone/jump.hpp','standalone/build.py') }}
+      - name: Build offline miniBox core
         run: |
-          python standalone/build.py --runtime
-          ninja -f build/standalone/port.ninja -j 4 runtime
+          if [ "${{ steps.guest.outputs.cache-hit }}" = true ]; then python standalone/build.py --reuse-guest; fi
+          ninja -f build/standalone/port.ninja -j 4 core
+          python standalone/package.py build/hotd3-recomp.chimeraCore
       - uses: actions/upload-artifact@v7
         with:
-          name: hotd3-runtime
-          path: |
-            build/standalone/runtime.o
-            build/standalone/libc.a
-            build/standalone/libcpp.a
-            build/standalone/libfs.a
+          name: hotd3-recomp
+          path: build/hotd3-recomp.chimeraCore
           if-no-files-found: error

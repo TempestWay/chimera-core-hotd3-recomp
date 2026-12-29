@@ -18,4 +18,6 @@ __pycache__/
 *.bin
 *.mkv
 .ninja_*
-/generated/
+/generated/*
+!/generated/*.cpp
+!/generated/decls.h
