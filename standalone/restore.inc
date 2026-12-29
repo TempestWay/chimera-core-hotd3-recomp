@@ -28,7 +28,10 @@ void restore_gpu(){
     g_dev=nullptr;
     dev::forget_gl();smaa::forget_gl();
     ++wb_generation;
-    g_textures.clear();g_programs.clear();g_staging.clear();
+    // texture_for keeps pointers into this map. Preserve the nodes and movie history.
+    // Only the driver handles and their freshness belong to the old context.
+    for(auto& [key,t]:g_textures){t.tex={};t.epoch=~0ull;}
+    g_programs.clear();g_staging.clear();
 
     for(auto& slot:g_slots)slot=Slot{};
     g_cur_zeta_tex={};g_scene_color={};g_scene_zeta={};g_cur_color_tex={};g_dc={};
@@ -57,3 +60,4 @@ void restore_gpu(){
 }
 }
 }
+
